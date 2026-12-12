@@ -35,8 +35,16 @@ func _physics_process(delta: float) -> void:
 	velocity = forward * speed
 	move_and_slide()
 	if get_slide_collision_count() > 0:
-		var into: float = absf(forward.dot(get_slide_collision(0).get_normal()))
-		speed = Drivetrain.speed_after_contact(speed, get_real_velocity().length(), into, delta)
+		speed = Drivetrain.speed_after_contact(speed, get_real_velocity().length(), _hardest_contact(forward), delta)
+
+## Największe |przód · normalna| z kontaktów ostatniego kroku: liczy się najbardziej czołowy, nie pierwszy.
+func _hardest_contact(forward: Vector3) -> float:
+	var hardest := 0.0
+	for i: int in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		for j: int in collision.get_collision_count():
+			hardest = maxf(hardest, absf(forward.dot(collision.get_normal(j))))
+	return hardest
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"indicator_left"):
