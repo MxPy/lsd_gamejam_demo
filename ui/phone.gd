@@ -8,6 +8,13 @@ const _SCREEN_COLOR := Color(0.1, 0.18, 0.26)
 const _MOUNT_COLOR := Color(0.2, 0.2, 0.22)
 const _BEZEL := 7.0
 
+## Telefon wyjęty z uchwytu (pokazuje go duża mapa): zostaje sam uchwyt.
+var in_hand: bool = false:
+	set(value):
+		in_hand = value
+		_label.visible = not value
+		queue_redraw()
+
 var _label := Label.new()
 
 func _ready() -> void:
@@ -32,5 +39,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(size.x * 0.3, size.y - 4.0, size.x * 0.4, 30.0), _MOUNT_COLOR)
+	if in_hand:
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), _BODY_COLOR)
 	draw_rect(Rect2(Vector2.ONE * _BEZEL, size - Vector2.ONE * _BEZEL * 2.0), _SCREEN_COLOR)

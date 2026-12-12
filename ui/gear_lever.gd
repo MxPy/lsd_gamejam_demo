@@ -11,6 +11,11 @@ const HPattern := preload("res://ui/h_pattern.gd")
 const _CENTER := 0.5
 const _SPACING := 0.3
 
+## Od takiego wychylenia gałka pada przerzuca lewarek.
+const _STICK_PUSH := 0.7
+## Poniżej tej składowej kierunek liczy się jako prosty, nie na ukos (sin 22,5°).
+const _STICK_DIAGONAL := 0.38
+
 const _GRAB_RADIUS := 28.0
 const _KNOB_RADIUS := 18.0
 const _CHANNEL_WIDTH := 12.0
@@ -44,6 +49,24 @@ func _notification(what: int) -> void:
 	# bez fokusu puszczenie myszy może nie dotrzeć
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		end_drag()
+
+## Prawa gałka pada: wychylenie wskazuje miejsce w układzie H, w bok = luz.
+## Po puszczeniu gałki bieg zostaje.
+func _process(_delta: float) -> void:
+	if not clutch_pressed or dragging:
+		return
+	var stick: Vector2 = Input.get_vector(&"shift_left", &"shift_right", &"shift_up", &"shift_down", 0.2)
+	if stick.length() < _STICK_PUSH:
+		return
+	var direction := stick.normalized()
+	var target := Vector2(1, 0)
+	if absf(direction.x) > _STICK_DIAGONAL:
+		target.x += signf(direction.x)
+	if absf(direction.y) > _STICK_DIAGONAL:
+		target.y = signf(direction.y)
+	var next: Vector2 = HPattern.constrain(knob, target, blocked_gears)
+	if next != knob:
+		_move_knob(next)
 
 func _gui_input(event: InputEvent) -> void:
 	# bez akcji z Input Map: wciśnięty Shift nie może przeszkadzać

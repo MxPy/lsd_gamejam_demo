@@ -2,9 +2,12 @@
 
 [ext_resource type="Script" uid="uid://cffdxynkf7eda" path="res://ui/cockpit.gd" id="1_fpr3l"]
 [ext_resource type="Script" uid="uid://ecbd0n0s1x77" path="res://ui/steering_wheel.gd" id="2_2toya"]
+[ext_resource type="Script" uid="uid://bamb2288syd0n" path="res://ui/roof.gd" id="2_aw2oj"]
 [ext_resource type="Script" uid="uid://dbxrech3elmw5" path="res://ui/dashboard.gd" id="2_bn62s"]
 [ext_resource type="PackedScene" uid="uid://cveom72bcqq23" path="res://ui/gear_lever.tscn" id="3_8tsrt"]
 [ext_resource type="Script" uid="uid://2t4iptr2ffmo" path="res://ui/gauge.gd" id="3_du6rb"]
+[ext_resource type="Script" uid="uid://ckow86pxleqml" path="res://ui/mirror.gd" id="3_k67yy"]
+[ext_resource type="Script" uid="uid://u7nxqe8m8v6u" path="res://ui/stalk.gd" id="5_k67yy"]
 [ext_resource type="Script" uid="uid://bb5aaegmvqmvg" path="res://ui/debug_menu.gd" id="6_7kp4w"]
 [ext_resource type="Script" uid="uid://j7cmkcoj4rbd" path="res://ui/phone.gd" id="7_7kp4w"]
 [ext_resource type="Script" uid="uid://0cid4upechxr" path="res://ui/map_view.gd" id="8_n35kv"]
@@ -18,6 +21,25 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_fpr3l")
+
+[node name="Roof" type="Control" parent="." unique_id=825070628]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_aw2oj")
+
+[node name="Mirror" type="Control" parent="." unique_id=712204598]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.0
+offset_top = 40.0
+offset_right = 170.0
+offset_bottom = 144.0
+script = ExtResource("3_k67yy")
 
 [node name="Dashboard" type="ColorRect" parent="." unique_id=1898461558]
 unique_name_in_owner = true
@@ -38,6 +60,26 @@ offset_bottom = 6.0
 grow_horizontal = 2
 mouse_filter = 2
 color = Color(0.34117648, 0.29411766, 0.25490198, 1)
+
+[node name="CruiseLabel" type="Label" parent="." unique_id=380078255]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 468.0
+offset_top = -236.0
+offset_right = 608.0
+offset_bottom = -210.0
+theme_override_colors/font_color = Color(0.3019608, 1, 0.53333336, 1)
+
+[node name="Stalk" type="Control" parent="." unique_id=1710151269]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_k67yy")
 
 [node name="Tachometer" type="Control" parent="." unique_id=358694616]
 unique_name_in_owner = true
@@ -156,11 +198,7 @@ script = ExtResource("7_7kp4w")
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.6
-offset_left = -200.0
-offset_top = 12.0
-offset_right = 200.0
-offset_bottom = -12.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 script = ExtResource("8_n35kv")

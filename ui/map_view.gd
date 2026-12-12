@@ -1,5 +1,8 @@
 extends Control
-## Duża mapa z telefonu: ulice, trasa, auto i cel. Północ (-Z) u góry; klik albo Esc zamyka.
+## Mapa z telefonu na cały ekran: ulice, trasa, auto i cel. Północ (-Z) u góry; klik albo Esc zamyka.
+
+## Klik albo Esc; chowaniem (z animacją) zajmuje się kokpit.
+signal close_requested
 
 const RoadMap := preload("res://world/road_map.gd")
 const Phone := preload("res://ui/phone.gd")
@@ -9,7 +12,7 @@ const _VIEW_HALF := 260.0
 const _HEADER := 30.0
 const _FONT_SIZE := 18
 
-const _BACKGROUND_COLOR := Color(0.1, 0.13, 0.17, 0.95)
+const _BACKGROUND_COLOR := Color(0.1, 0.13, 0.17)
 const _ROAD_COLOR := Color(0.42, 0.44, 0.5)
 const _ROUTE_COLOR := Color(0.2, 0.65, 1.0)
 const _CAR_COLOR := Color(1.0, 0.8, 0.05)
@@ -35,12 +38,12 @@ func show_route(route: PackedVector2Array, car_position: Vector2, car_heading: V
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-		hide()
+		close_requested.emit()
 		accept_event()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"ui_cancel"):
-		hide()
+		close_requested.emit()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), _BACKGROUND_COLOR)
