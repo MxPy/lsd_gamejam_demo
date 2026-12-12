@@ -10,9 +10,10 @@ const _RIM_COLOR := Color(0.05, 0.05, 0.06)
 const _SPOKE_COLOR := Color(0.2, 0.2, 0.23)
 const _MARK_COLOR := Color(0.85, 0.85, 0.85)
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		pivot_offset = size / 2.0
+func _ready() -> void:
+	# jako ułamek rozmiaru: rozmiar ze sceny jest znany przed wejściem do drzewa,
+	# więc NOTIFICATION_RESIZED nie przychodzi
+	pivot_offset_ratio = Vector2(0.5, 0.5)
 
 func _draw() -> void:
 	var center := size / 2.0

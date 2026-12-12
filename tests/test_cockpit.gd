@@ -29,6 +29,19 @@ func _cockpit(picked: Array[int]) -> Control:
 	cockpit.gear_selected.connect(func(gear: int) -> void: picked.append(gear))
 	return cockpit
 
+func test_steering_wheel_turns_around_its_center() -> void:
+	if Engine.is_editor_hint():
+		skip("wymaga uruchomionej sceny")
+		return
+	var cockpit := _cockpit([])
+	var wheel: Control = cockpit.get_node("%SteeringWheel")
+	var center: Vector2 = wheel.get_global_transform() * (wheel.size / 2.0)
+	for steer: float in [1.0, -1.0]:
+		cockpit.show_state(0.0, 0, false, steer, false, false)
+		var turned: Vector2 = wheel.get_global_transform() * (wheel.size / 2.0)
+		assert_true(turned.distance_to(center) < 1.0, "środek kierownicy uciekł na %s" % turned)
+		assert_true(is_equal_approx(wheel.rotation, steer * PI / 2.0), "zły obrót %f" % wheel.rotation)
+
 func test_idle_lever_follows_car_gear() -> void:
 	if Engine.is_editor_hint():
 		skip("wymaga uruchomionej sceny")
