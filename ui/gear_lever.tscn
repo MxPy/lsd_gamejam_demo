@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cveom72bcqq23"]
+
+[ext_resource type="Script" uid="uid://bjxya1i5xxswa" path="res://ui/gear_lever.gd" id="1_36upg"]
+
+[node name="GearLever" type="Control" unique_id=1388310146]
+custom_minimum_size = Vector2(220, 200)
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_36upg")
