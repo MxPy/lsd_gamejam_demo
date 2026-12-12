@@ -9,6 +9,11 @@ const ROAD_WIDTH := 10.0
 ## Tuż nad terenem, żeby droga z nim nie migotała.
 const ROAD_LIFT := 0.02
 
+## Przerywana linia środkowa: długość kreski, odstęp kreska + przerwa i szerokość.
+const DASH_LENGTH := 3.0
+const DASH_PERIOD := 6.0
+const DASH_WIDTH := 0.2
+
 const HALF_SIZE := 200.0
 const WALL_HEIGHT := 5.0
 const WALL_THICKNESS := 1.0
@@ -30,6 +35,7 @@ const SEED := 2026
 
 const GROUND_COLOR := Color(0.28, 0.45, 0.24)
 const ROAD_COLOR := Color(0.16, 0.16, 0.18)
+const LINE_COLOR := Color(0.9, 0.9, 0.85)
 const OBSTACLE_COLORS: Array[Color] = [
 	Color(0.85, 0.25, 0.2),
 	Color(0.95, 0.7, 0.15),
@@ -45,6 +51,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_walls()
 	_build_road()
+	_build_centre_line()
 	_build_roadside_obstacles()
 	_build_landmarks()
 
@@ -94,28 +101,61 @@ func _add_road_strip(size: Vector2, center: Vector2) -> void:
 	mesh.size = size
 	_add_mesh(self, mesh, ROAD_COLOR, Vector3(center.x, ROAD_LIFT, center.y))
 
-## Słupki i niskie bryły po obu stronach drogi, żeby było czuć ruch.
-func _build_roadside_obstacles() -> void:
-	var corners: Array[Vector2] = [
+## Sama grafika, bez kolizji: kreski na osi drogi, żeby było widać ruch.
+func _build_centre_line() -> void:
+	var line := Node3D.new()
+	line.name = "CentreLine"
+	add_child(line)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = LINE_COLOR
+	material.roughness = 0.9
+	# Jedna siatka na kierunek, wspólna dla wszystkich kresek.
+	var along_x := PlaneMesh.new()
+	along_x.size = Vector2(DASH_LENGTH, DASH_WIDTH)
+	along_x.material = material
+	var along_z := PlaneMesh.new()
+	along_z.size = Vector2(DASH_WIDTH, DASH_LENGTH)
+	along_z.material = material
+	var corners := _loop_corners()
+	for i: int in corners.size():
+		var from := corners[i]
+		var to := corners[(i + 1) % corners.size()]
+		var direction := from.direction_to(to)
+		var count := floori(from.distance_to(to) / DASH_PERIOD)
+		var step := from.distance_to(to) / count
+		for k: int in count:
+			var spot := from + direction * (k + 0.5) * step
+			var dash := MeshInstance3D.new()
+			dash.mesh = along_z if is_zero_approx(direction.x) else along_x
+			dash.position = Vector3(spot.x, ROAD_LIFT * 2.0, spot.y)
+			line.add_child(dash)
+
+## Rogi pętli w kolejności objazdu, jako (x, z).
+func _loop_corners() -> Array[Vector2]:
+	return [
 		ROAD_MAX,
 		Vector2(ROAD_MAX.x, ROAD_MIN.y),
 		ROAD_MIN,
 		Vector2(ROAD_MIN.x, ROAD_MAX.y),
 	]
+
+## Słupki i niskie bryły po obu stronach drogi, żeby było czuć ruch.
+func _build_roadside_obstacles() -> void:
+	var corners := _loop_corners()
 	var index := 0
 	for i: int in corners.size():
 		var from := corners[i]
 		var to := corners[(i + 1) % corners.size()]
 		var direction := from.direction_to(to)
-		# Przy tej kolejności rogów jest to kierunek na zewnątrz pętli.
-		var outward := Vector2(direction.y, -direction.x)
+		# Przy tej kolejności rogów jest to kierunek do wnętrza pętli.
+		var inward := Vector2(direction.y, -direction.x)
 		var count := PER_LONG_SIDE if is_zero_approx(direction.x) else PER_SHORT_SIDE
 		var step := from.distance_to(to) / count
 		for k: int in count:
 			var along := (k + 0.5) * step + _rng.randf_range(-ALONG_JITTER, ALONG_JITTER)
 			var side := 1.0 if index % 2 == 0 else -1.0
 			var offset := _rng.randf_range(ROADSIDE_MIN, ROADSIDE_MAX)
-			var spot := from + direction * along + outward * side * offset
+			var spot := from + direction * along + inward * side * offset
 			# Na zmianę: dwa słupki, dwie bryły (po jednym z każdej strony drogi).
 			if index % 4 < 2:
 				_add_post(spot, _rng.randf_range(2.0, 3.5))
