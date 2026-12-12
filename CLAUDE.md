@@ -14,7 +14,7 @@ The loop for every change: **edit → parse check → run → read logs → look
 | Write GDScript | normal file edits; conventions in `godot-gdscript` skill |
 | Syntax/type check, editor closed or MCP down | `scripts/godot-check.sh [files]` |
 | Run game, logs, screenshots, input | MCP: `project_run`, `logs_read`, `editor_screenshot`, `game_manage` |
-| Automated tests | `test_run` (`godot-test` skill) |
+| Automated tests | `test_run` (`godot-test` skill); without the editor, or after editing a preloaded script (the editor may run a stale copy): `bash scripts/run-tests.sh` |
 | Build a release (itch.io etc.) | `godot-export` skill |
 | Something is broken in the setup | `/godot-doctor` |
 
