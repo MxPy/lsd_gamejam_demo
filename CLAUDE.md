@@ -6,7 +6,16 @@ Godot **4.7** project (Forward+, Jolt Physics, D3D12 on Windows), GDScript. Earl
 
 The **godot-ai** MCP server (`.mcp.json`, tools named `mcp__godot-ai__*`) drives the *running Godot editor*. It only works while the editor has this project open with the **Godot AI** plugin enabled. `scripts/` is the no-editor fallback.
 
-The loop for every change: **edit → parse check → run → read logs → look at it → fix**. Do not report a gameplay change as done until you ran it and read the logs. Use the `godot-verify` skill.
+The loop for a gameplay change: **edit → parse check → run once → read logs → fix**. Do not report it as done until you ran it and read the logs. Say what you did not check; the user judges feel and looks by playing.
+
+## Spike mode: save tokens
+
+This is a throwaway spike, not production code. Working and simple beats polished. These rules override skill workflows (TDD, review loops, `godot-verify`, `godot-test`) unless the user asks for them.
+
+- **No new tests** unless the user asks. No TDD. Run the existing suite only when you changed logic it covers; if a test breaks because behaviour changed on purpose, fix or delete it briefly.
+- **Minimal verification:** the parse check, plus one run with a log read for gameplay changes. No screenshots, simulated input, playthroughs or probe scripts unless you are chasing a bug you cannot explain otherwise.
+- **No subagents, code reviews, specs or plan documents** unless the user asks. Do the work directly.
+- **Good enough is done:** no refactors, edge-case hardening or cleanup beyond what was asked. Mention a known limitation in one line instead of fixing it.
 
 | Need | Use |
 |---|---|
