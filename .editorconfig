@@ -2,3 +2,10 @@ root = true
 
 [*]
 charset = utf-8
+
+[*.{gd,gdshader,gdshaderinc,tscn,tres,cfg}]
+indent_style = tab
+
+[*.{json,md,yml,yaml,sh}]
+indent_style = space
+indent_size = 2
