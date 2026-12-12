@@ -8,6 +8,8 @@ const Gearbox := preload("res://car/gearbox.gd")
 const GearLever := preload("res://ui/gear_lever.gd")
 const Gauge := preload("res://ui/gauge.gd")
 const DebugMenu := preload("res://ui/debug_menu.gd")
+const Phone := preload("res://ui/phone.gd")
+const MapView := preload("res://ui/map_view.gd")
 
 ## Obrót kierownicy przy pełnym skręcie (stopnie), jak w aucie: 2,5 obrotu od oporu do oporu.
 const _WHEEL_TURN_DEGREES := 450.0
@@ -20,6 +22,8 @@ const _ARROW_OFF_COLOR := Color(0.25, 0.2, 0.07)
 @onready var _speedometer: Gauge = %Speedometer
 @onready var _tachometer: Gauge = %Tachometer
 @onready var _debug: DebugMenu = %DebugMenu
+@onready var _phone: Phone = %Phone
+@onready var _map: MapView = %MapView
 @onready var _lever: GearLever = %GearLever
 @onready var _left_arrow: Control = %LeftArrow
 @onready var _right_arrow: Control = %RightArrow
@@ -30,6 +34,7 @@ var _blink_time: float = 0.0
 
 func _ready() -> void:
 	_lever.gear_selected.connect(gear_selected.emit)
+	_phone.clicked.connect(func() -> void: _map.visible = not _map.visible)
 	_left_arrow.draw.connect(_draw_arrow.bind(_left_arrow, Vector2.LEFT))
 	_right_arrow.draw.connect(_draw_arrow.bind(_right_arrow, Vector2.RIGHT))
 	_update_arrows()
@@ -53,6 +58,11 @@ func show_state(speed_kmh: float, rpm: float, gear: int, clutch: bool, steer: fl
 		# włączona strzałka zapala się od razu
 		_blink_time = 0.0
 		_update_arrows()
+
+## Stan nawigacji dla telefonu i dużej mapy.
+func show_gps(route: PackedVector2Array, car_position: Vector2, car_heading: Vector2, destination: Vector2, distance: float, arrived: bool) -> void:
+	_phone.show_distance(distance, arrived)
+	_map.show_route(route, car_position, car_heading, destination, distance, arrived)
 
 ## Wołać przed show_state: lewarek musi znać blokady, zanim dostanie stan sprzęgła.
 func set_blocked_gears(gears: Array[int]) -> void:
