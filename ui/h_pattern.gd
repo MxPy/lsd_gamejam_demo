@@ -38,7 +38,9 @@ static func constrain(from: Vector2, target: Vector2, blocked: Array[int]) -> Ve
 	var column := roundf(clampf(from.x, 0.0, _LAST_COLUMN))
 	var wanted := target.clamp(Vector2(0, -1), Vector2(_LAST_COLUMN, 1))
 	if from.y != 0.0:
-		var leaving := absf(wanted.x - column) > 0.5 or signf(wanted.y) != signf(from.y)
+		# głęboko w kanale znos w bok nie wytrąca gałki z biegu
+		var limit := 0.75 if absf(wanted.y) >= _SNAP_FROM else 0.5
+		var leaving := absf(wanted.x - column) > limit or signf(wanted.y) != signf(from.y)
 		if not leaving:
 			return Vector2(column, wanted.y)
 	var near := roundf(wanted.x)

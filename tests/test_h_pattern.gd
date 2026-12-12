@@ -44,3 +44,10 @@ func test_release_snaps() -> void:
 	assert_eq(HPattern.release(Vector2(0.6, 0), none), Vector2(1, 0))
 	assert_eq(HPattern.release(Vector2(2, 0.7), blocked), Vector2(2, 0))
 	assert_eq(HPattern.release(Vector2(2, 1), blocked), Vector2(2, 1), "wrzucony bieg nie wypada")
+
+func test_sideways_drift_keeps_engaged_gear() -> void:
+	var none: Array[int] = []
+	assert_eq(HPattern.constrain(Vector2(0, -1), Vector2(0.6, -1), none), Vector2(0, -1))
+	assert_eq(HPattern.constrain(Vector2(2, 1), Vector2(1.4, 0.6), none), Vector2(2, 0.6))
+	# płytko w kanale gałka nadal łatwo wychodzi na linię N
+	assert_eq(HPattern.constrain(Vector2(0, -0.3), Vector2(0.6, -0.3), none).y, 0.0)

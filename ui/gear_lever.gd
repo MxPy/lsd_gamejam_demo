@@ -37,6 +37,8 @@ var clutch_pressed: bool = false:
 var dragging: bool = false
 
 var _gear: int = Gearbox.NEUTRAL
+## Od kursora do środka gałki w chwili złapania (px), żeby nie skakała pod kursor.
+var _grab_offset := Vector2.ZERO
 
 func _notification(what: int) -> void:
 	# bez fokusu puszczenie myszy może nie dotrzeć
@@ -77,11 +79,12 @@ func begin_drag(pixel: Vector2) -> bool:
 	if not clutch_pressed or pixel.distance_to(grid_to_pixels(knob)) > _GRAB_RADIUS:
 		return false
 	dragging = true
+	_grab_offset = grid_to_pixels(knob) - pixel
 	return true
 
 func drag_to(pixel: Vector2) -> void:
 	if dragging:
-		_move_knob(HPattern.constrain(knob, _pixels_to_grid(pixel), blocked_gears))
+		_move_knob(HPattern.constrain(knob, _pixels_to_grid(pixel + _grab_offset), blocked_gears))
 
 func end_drag() -> void:
 	if not dragging:
