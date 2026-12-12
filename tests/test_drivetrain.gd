@@ -46,7 +46,21 @@ func test_yaw() -> void:
 	var fast_radius: float = 30.0 / absf(Drivetrain.yaw_rate(30.0, 1.0))
 	assert_true(fast_radius > slow_radius * 2.0, "szybciej = łagodniej")
 
-func test_speed_after_hitting_obstacle() -> void:
-	_near(Drivetrain.speed_along(Vector3(0, 0, -5), Vector3.FORWARD), 5.0)
-	_near(Drivetrain.speed_along(Vector3.ZERO, Vector3.FORWARD), 0.0)
-	_near(Drivetrain.speed_along(Vector3(3, 0, 0), Vector3.FORWARD), 0.0)
+func test_head_on_contact_stops() -> void:
+	_near(Drivetrain.speed_after_contact(5.0, 0.0, 1.0, 0.1), 0.0)
+
+func test_grazing_contact_keeps_speed() -> void:
+	_near(Drivetrain.speed_after_contact(16.0, 16.0, 0.0, 0.1), 16.0)
+
+func test_contact_drag_grows_with_angle_into_obstacle() -> void:
+	_near(Drivetrain.speed_after_contact(4.0, 4.0, 0.5, 0.1), 3.7)
+	_near(Drivetrain.speed_after_contact(4.0, 4.0, 1.0, 0.1), 3.4)
+
+func test_contact_keeps_reverse_sign() -> void:
+	_near(Drivetrain.speed_after_contact(-5.0, 5.0, 0.0, 0.1), -5.0)
+	_near(Drivetrain.speed_after_contact(-4.0, 4.0, 0.5, 0.1), -3.7)
+
+func test_contact_never_exceeds_actual_speed() -> void:
+	_near(Drivetrain.speed_after_contact(5.0, 2.0, 0.0, 0.1), 2.0)
+	_near(Drivetrain.speed_after_contact(-5.0, 2.0, 0.0, 0.1), -2.0)
+	_near(Drivetrain.speed_after_contact(2.0, 5.0, 0.0, 0.1), 2.0)

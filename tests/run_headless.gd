@@ -3,7 +3,9 @@ extends SceneTree
 const TESTS_DIR := "res://tests"
 
 func _initialize() -> void:
-	process_frame.connect(_run, CONNECT_ONE_SHOT) # root musi być już w drzewie
+	# root musi być już w drzewie; w klatce fizyki move_and_slide() ma stały krok, więc testy
+	# mogą synchronicznie symulować jazdę
+	physics_frame.connect(_run, CONNECT_ONE_SHOT)
 
 func _run() -> void:
 	var suites: Array[McpTestSuite] = []

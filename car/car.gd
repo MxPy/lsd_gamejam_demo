@@ -35,7 +35,8 @@ func _physics_process(delta: float) -> void:
 	velocity = forward * speed
 	move_and_slide()
 	if get_slide_collision_count() > 0:
-		speed = Drivetrain.speed_along(get_real_velocity(), forward)
+		var into: float = absf(forward.dot(get_slide_collision(0).get_normal()))
+		speed = Drivetrain.speed_after_contact(speed, get_real_velocity().length(), into, delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"indicator_left"):

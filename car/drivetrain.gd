@@ -12,6 +12,8 @@ const _ENGINE_BRAKING := 2.0
 const _COASTING := 1.0
 ## Zapas (m/s) na zaokrąglenia: prędkość wraca z Vector3 (float32).
 const _OVERSPEED_TOLERANCE := 0.01
+## Opór tarcia o przeszkodę (1/s) przy kontakcie czołowym.
+const _CONTACT_DRAG := 1.5
 
 ## Promień skrętu w metrach: _TURN_RADIUS + _TURN_RADIUS_GROWTH * prędkość².
 const _TURN_RADIUS := 5.0
@@ -34,6 +36,8 @@ static func step(speed: float, gear: int, throttle: bool, brake: bool, clutch: b
 static func yaw_rate(speed: float, steer: float) -> float:
 	return -steer * speed / (_TURN_RADIUS + _TURN_RADIUS_GROWTH * speed * speed)
 
-## Faktyczna prędkość wzdłuż przodu auta (forward o długości 1).
-static func speed_along(velocity: Vector3, forward: Vector3) -> float:
-	return velocity.dot(forward)
+## Prędkość po kroku z kontaktem z przeszkodą: nie większa niż faktyczna, pomniejszona o opór.
+## into = |przód · normalna przeszkody|: 1 = czołowo, 0 = wzdłuż niej. Znak (kierunek) zostaje.
+static func speed_after_contact(speed: float, actual_speed: float, into: float, delta: float) -> float:
+	var limited: float = signf(speed) * minf(absf(speed), actual_speed)
+	return move_toward(limited, 0.0, _CONTACT_DRAG * into * absf(limited) * delta)
