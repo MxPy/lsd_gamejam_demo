@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://ds1j5oqyextbl"]
+
+[ext_resource type="Script" path="res://main.gd" id="1_1bvp3"]
+[ext_resource type="PackedScene" uid="uid://bf1pbvx6ws651" path="res://world/world.tscn" id="2_lquwl"]
+[ext_resource type="PackedScene" uid="uid://d0vsme1tkhp56" path="res://car/car.tscn" id="3_7mycd"]
+[ext_resource type="PackedScene" uid="uid://dxjjtrsjmfy1n" path="res://ui/cockpit.tscn" id="4_272bh"]
+
+[node name="Main" type="Node" unique_id=50847563]
+script = ExtResource("1_1bvp3")
+
+[node name="World" parent="." unique_id=1708251931 instance=ExtResource("2_lquwl")]
+
+[node name="Car" parent="." unique_id=1016901194 instance=ExtResource("3_7mycd")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1237579235]
+
+[node name="Cockpit" parent="CanvasLayer" unique_id=1188295782 instance=ExtResource("4_272bh")]
+unique_name_in_owner = true
+grow_horizontal = 2
+grow_vertical = 2

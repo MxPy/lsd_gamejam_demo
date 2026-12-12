@@ -63,6 +63,15 @@ func _gui_input(event: InputEvent) -> void:
 func grid_to_pixels(p: Vector2) -> Vector2:
 	return size * Vector2(_CENTER + (p.x - 1.0) * _SPACING, _CENTER + p.y * _SPACING)
 
+## Ustawia gałkę zgodnie z biegiem auta, bez sygnału; w trakcie przeciągania nic nie robi.
+func show_gear(gear: int) -> void:
+	if dragging:
+		return
+	_gear = gear
+	if HPattern.gear_at(knob) != gear:
+		knob = HPattern.position_of(gear, knob)
+		queue_redraw()
+
 ## Łapie gałkę; false bez sprzęgła albo gdy kliknięto obok.
 func begin_drag(pixel: Vector2) -> bool:
 	if not clutch_pressed or pixel.distance_to(grid_to_pixels(knob)) > _GRAB_RADIUS:

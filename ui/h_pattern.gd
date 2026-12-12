@@ -23,6 +23,16 @@ static func gear_at(pos: Vector2) -> int:
 		return Gearbox.NEUTRAL
 	return _TOP_GEARS[column] if pos.y < 0.0 else _BOTTOM_GEARS[column]
 
+## Spoczynkowa pozycja gałki dla biegu; na N zostaje w kolumnie, w której jest from.
+static func position_of(gear: int, from: Vector2) -> Vector2:
+	var top := _TOP_GEARS.find(gear)
+	if top >= 0:
+		return Vector2(top, -1)
+	var bottom := _BOTTOM_GEARS.find(gear)
+	if bottom >= 0:
+		return Vector2(bottom, 1)
+	return Vector2(roundf(clampf(from.x, 0.0, _LAST_COLUMN)), 0.0)
+
 ## Pozycja gałki po ruchu z from (w kanale) w stronę target.
 static func constrain(from: Vector2, target: Vector2, blocked: Array[int]) -> Vector2:
 	var column := roundf(clampf(from.x, 0.0, _LAST_COLUMN))
