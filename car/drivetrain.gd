@@ -12,6 +12,11 @@ const _ENGINE_BRAKING := 2.0
 const _COASTING := 1.0
 ## Zapas (m/s) na zaokrąglenia: prędkość wraca z Vector3 (float32).
 const _OVERSPEED_TOLERANCE := 0.01
+## Obroty (tylko do wskazań).
+const _IDLE_RPM := 900.0
+const _TOP_SPEED_RPM := 6500.0
+const _MAX_RPM := 8000.0
+const _FREE_REV_RPM := 5000.0
 ## Opór tarcia o przeszkodę (1/s) przy kontakcie czołowym.
 const _CONTACT_DRAG := 1.5
 
@@ -31,6 +36,12 @@ static func step(speed: float, gear: int, throttle: bool, brake: bool, clutch: b
 			var target: float = Gearbox.direction(gear) * top
 			return move_toward(speed, target, Gearbox.acceleration_at(gear, speed) * delta)
 	return move_toward(speed, 0.0, (_ENGINE_BRAKING if in_drive else _COASTING) * delta)
+
+## Docelowe obroty silnika: z biegiem wynikają z prędkości, bez napędu z samego gazu.
+static func engine_rpm(speed: float, gear: int, throttle: bool, clutch: bool) -> float:
+	if gear == Gearbox.NEUTRAL or clutch:
+		return _FREE_REV_RPM if throttle else _IDLE_RPM
+	return clampf(_TOP_SPEED_RPM * absf(speed) / Gearbox.top_speed(gear), _IDLE_RPM, _MAX_RPM)
 
 ## Obrót w rad/s dla rotate_y; steer w [-1, 1], +1 = w prawo.
 static func yaw_rate(speed: float, steer: float) -> float:

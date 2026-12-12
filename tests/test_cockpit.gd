@@ -37,10 +37,10 @@ func test_steering_wheel_turns_around_its_center() -> void:
 	var wheel: Control = cockpit.get_node("%SteeringWheel")
 	var center: Vector2 = wheel.get_global_transform() * (wheel.size / 2.0)
 	for steer: float in [1.0, -1.0]:
-		cockpit.show_state(0.0, 0, false, steer, false, false)
+		cockpit.show_state(0.0, 900.0, 0, false, steer, false, false)
 		var turned: Vector2 = wheel.get_global_transform() * (wheel.size / 2.0)
 		assert_true(turned.distance_to(center) < 1.0, "środek kierownicy uciekł na %s" % turned)
-		assert_true(is_equal_approx(wheel.rotation, steer * PI / 2.0), "zły obrót %f" % wheel.rotation)
+		assert_true(is_equal_approx(wheel.rotation, steer * deg_to_rad(450.0)), "zły obrót %f" % wheel.rotation)
 
 func test_idle_lever_follows_car_gear() -> void:
 	if Engine.is_editor_hint():
@@ -51,7 +51,7 @@ func test_idle_lever_follows_car_gear() -> void:
 	var lever: Control = cockpit.get_node("%GearLever")
 	# na N gałka zostaje w kolumnie ostatniego biegu
 	for case: Array in [[3, Vector2(1, -1)], [0, Vector2(1, 0)], [5, Vector2(2, -1)], [-1, Vector2(2, 1)], [0, Vector2(2, 0)], [2, Vector2(0, 1)]]:
-		cockpit.show_state(0.0, case[0], false, 0.0, false, false)
+		cockpit.show_state(0.0, 900.0, case[0], false, 0.0, false, false)
 		assert_eq(lever.knob, case[1], "bieg %d" % case[0])
 	assert_true(picked.is_empty(), "synchronizacja nie może zgłaszać biegu")
 
@@ -62,7 +62,7 @@ func test_dragging_out_of_synced_gear_reports_neutral() -> void:
 	var picked: Array[int] = []
 	var cockpit := _cockpit(picked)
 	var lever: Control = cockpit.get_node("%GearLever")
-	cockpit.show_state(0.0, 3, true, 0.0, false, false)
+	cockpit.show_state(0.0, 900.0, 3, true, 0.0, false, false)
 	assert_true(lever.begin_drag(lever.grid_to_pixels(Vector2(1, -1))), "nie złapał gałki na 3")
 	lever.drag_to(lever.grid_to_pixels(Vector2(1, 0)))
 	lever.end_drag()
@@ -76,26 +76,15 @@ func test_sync_leaves_dragged_knob_and_release_snap_alone() -> void:
 	var picked: Array[int] = []
 	var cockpit := _cockpit(picked)
 	var lever: Control = cockpit.get_node("%GearLever")
-	cockpit.show_state(0.0, 0, true, 0.0, false, false)
+	cockpit.show_state(0.0, 900.0, 0, true, 0.0, false, false)
 	lever.begin_drag(lever.grid_to_pixels(lever.knob))
 	lever.drag_to(lever.grid_to_pixels(Vector2(0, 0)))
 	lever.drag_to(lever.grid_to_pixels(Vector2(0, -0.7)))
 	var mid_channel: Vector2 = lever.knob
-	cockpit.show_state(0.0, 0, true, 0.0, false, false)
+	cockpit.show_state(0.0, 900.0, 0, true, 0.0, false, false)
 	assert_eq(lever.knob, mid_channel, "synchronizacja ruszyła przeciąganą gałkę")
 	# w klatce puszczenia sprzęgła auto ma jeszcze stary bieg, przeskok gałki wygrywa
-	cockpit.show_state(0.0, 0, false, 0.0, false, false)
+	cockpit.show_state(0.0, 900.0, 0, false, 0.0, false, false)
 	assert_eq(lever.knob, Vector2(0, -1))
 	var expected: Array[int] = [1]
 	assert_eq(picked, expected)
-
-func test_show_state_updates_labels() -> void:
-	if Engine.is_editor_hint():
-		skip("wymaga uruchomionej sceny")
-		return
-	var cockpit: Control = track(CockpitScene.instantiate())
-	(Engine.get_main_loop() as SceneTree).root.add_child(cockpit)
-	cockpit.show_state(42.4, -1, true, 0.0, false, false)
-	assert_eq(cockpit.get_node("%SpeedLabel").text, "42 km/h")
-	assert_eq(cockpit.get_node("%GearLabel").text, "R")
-	assert_true(cockpit.get_node("%ClutchLabel").visible)

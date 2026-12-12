@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://dxjjtrsjmfy1n"]
 
-[ext_resource type="Script" path="res://ui/cockpit.gd" id="1_fpr3l"]
-[ext_resource type="Script" path="res://ui/steering_wheel.gd" id="2_2toya"]
+[ext_resource type="Script" uid="uid://cffdxynkf7eda" path="res://ui/cockpit.gd" id="1_fpr3l"]
+[ext_resource type="Script" uid="uid://ecbd0n0s1x77" path="res://ui/steering_wheel.gd" id="2_2toya"]
+[ext_resource type="Script" uid="uid://dbxrech3elmw5" path="res://ui/dashboard.gd" id="2_bn62s"]
 [ext_resource type="PackedScene" uid="uid://cveom72bcqq23" path="res://ui/gear_lever.tscn" id="3_8tsrt"]
+[ext_resource type="Script" uid="uid://2t4iptr2ffmo" path="res://ui/gauge.gd" id="3_du6rb"]
+[ext_resource type="Script" uid="uid://bb5aaegmvqmvg" path="res://ui/debug_menu.gd" id="6_7kp4w"]
 
 [node name="Cockpit" type="Control" unique_id=1188295782]
 layout_mode = 3
@@ -21,6 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.18039216, 0.15686275, 0.14117648, 1)
+script = ExtResource("2_bn62s")
 
 [node name="Trim" type="ColorRect" parent="Dashboard" unique_id=2107320396]
 layout_mode = 1
@@ -30,49 +34,63 @@ offset_bottom = 6.0
 mouse_filter = 2
 color = Color(0.34117648, 0.29411766, 0.25490198, 1)
 
-[node name="SpeedLabel" type="Label" parent="Dashboard" unique_id=178173287]
+[node name="Tachometer" type="Control" parent="." unique_id=358694616]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -160.0
-offset_top = 30.0
-offset_right = 160.0
-offset_bottom = 98.0
-theme_override_font_sizes/font_size = 48
-text = "0 km/h"
-horizontal_alignment = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 180.0
+offset_top = -152.0
+offset_right = 284.0
+offset_bottom = -48.0
+mouse_filter = 2
+script = ExtResource("3_du6rb")
+max_value = 8000.0
+major_step = 1000.0
+red_from = 6500.0
+label_divisor = 1000.0
+caption = "x1000"
 
-[node name="GearLabel" type="Label" parent="Dashboard" unique_id=134572789]
+[node name="Speedometer" type="Control" parent="." unique_id=2044940174]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -160.0
-offset_top = 104.0
-offset_right = 160.0
-offset_bottom = 194.0
-theme_override_font_sizes/font_size = 64
-text = "N"
-horizontal_alignment = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 316.0
+offset_top = -152.0
+offset_right = 420.0
+offset_bottom = -48.0
+mouse_filter = 2
+script = ExtResource("3_du6rb")
+max_value = 140.0
+major_step = 20.0
+caption = "km/h"
 
-[node name="ClutchLabel" type="Label" parent="Dashboard" unique_id=1106527782]
+[node name="LeftArrow" type="Control" parent="." unique_id=1777439054]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -160.0
-offset_top = 200.0
-offset_right = 160.0
-offset_bottom = 236.0
-theme_override_colors/font_color = Color(0.9490196, 0.7019608, 0.14901961, 1)
-theme_override_font_sizes/font_size = 24
-text = "SPRZĘGŁO"
-horizontal_alignment = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 268.0
+offset_top = -176.0
+offset_right = 292.0
+offset_bottom = -156.0
+mouse_filter = 2
+
+[node name="RightArrow" type="Control" parent="." unique_id=918363590]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 308.0
+offset_top = -176.0
+offset_right = 332.0
+offset_bottom = -156.0
+mouse_filter = 2
 
 [node name="SteeringWheel" type="Control" parent="." unique_id=133388602]
 unique_name_in_owner = true
@@ -80,10 +98,10 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -230.0
-offset_right = 260.0
-offset_bottom = -10.0
+offset_left = 130.0
+offset_top = -210.0
+offset_right = 470.0
+offset_bottom = 130.0
 mouse_filter = 2
 script = ExtResource("2_2toya")
 
@@ -100,26 +118,10 @@ offset_top = -220.0
 offset_right = -20.0
 offset_bottom = -20.0
 
-[node name="LeftArrow" type="Control" parent="." unique_id=1777439054]
+[node name="DebugMenu" type="PanelContainer" parent="." unique_id=1155796140]
 unique_name_in_owner = true
-layout_mode = 1
-anchor_top = 0.6
-anchor_bottom = 0.6
-offset_left = 40.0
-offset_top = -56.0
-offset_right = 96.0
-offset_bottom = -8.0
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
 mouse_filter = 2
-
-[node name="RightArrow" type="Control" parent="." unique_id=918363590]
-unique_name_in_owner = true
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.6
-anchor_right = 1.0
-anchor_bottom = 0.6
-offset_left = -96.0
-offset_top = -56.0
-offset_right = -40.0
-offset_bottom = -8.0
-mouse_filter = 2
+script = ExtResource("6_7kp4w")

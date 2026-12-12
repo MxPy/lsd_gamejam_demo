@@ -15,6 +15,7 @@ func _process(_delta: float) -> void:
 	_cockpit.set_blocked_gears(_car.blocked_gears())
 	_cockpit.show_state(
 		_car.speed_kmh(),
+		_car.rpm,
 		_car.gear,
 		_car.clutch_pressed,
 		_car.steer_input,

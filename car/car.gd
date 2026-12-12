@@ -8,12 +8,16 @@ const Indicators := preload("res://car/indicators.gd")
 
 const _KMH_PER_MS := 3.6
 ## Jak szybko skręt dochodzi do celu (1/s).
-const _STEER_RATE := 4.0
+const _STEER_RATE := 1.0
+## Jak szybko obroty dochodzą do celu (obr/min na sekundę).
+const _RPM_RATE := 10000.0
 
 ## m/s ze znakiem (+ do przodu).
 var speed: float = 0.0
 var gear: int = Gearbox.NEUTRAL
 var clutch_pressed: bool = false
+## Obroty silnika, obr/min.
+var rpm: float = 900.0
 ## [-1, 1], +1 = w prawo.
 var steer_input: float = 0.0
 var indicators: Indicators = Indicators.new()
@@ -22,14 +26,16 @@ func _physics_process(delta: float) -> void:
 	clutch_pressed = Input.is_action_pressed(&"clutch")
 	var steer_target: float = Input.get_axis(&"steer_left", &"steer_right")
 	steer_input = move_toward(steer_input, steer_target, _STEER_RATE * delta)
+	var throttle: bool = Input.is_action_pressed(&"throttle")
 	speed = Drivetrain.step(
 		speed,
 		gear,
-		Input.is_action_pressed(&"throttle"),
+		throttle,
 		Input.is_action_pressed(&"brake"),
 		clutch_pressed,
 		delta,
 	)
+	rpm = move_toward(rpm, Drivetrain.engine_rpm(speed, gear, throttle, clutch_pressed), _RPM_RATE * delta)
 	rotate_y(Drivetrain.yaw_rate(speed, steer_input) * delta)
 	var forward: Vector3 = -global_basis.z.normalized()
 	velocity = forward * speed
